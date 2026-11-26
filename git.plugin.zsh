@@ -283,7 +283,7 @@ function git_blame_line() {
     echo "Usage:    git_blame_line <file> [<from line>] [<to line>]"
     return 1
   elif [[ -z $2 ]]; then
-    2=1   # Set 'from' line number to first line
+    2=1 # Set 'from' line number to first line
   elif [[ $2 == *,* ]]; then
     3=${2#*,}
     2=${2%,*}
@@ -338,34 +338,9 @@ function git_count() {
 
 # List all git aliases from the README:
 function git_list_aliases() {
-  filename=$XDG_DATA_HOME/zinit/plugins/Grafcube---zinit-git/README.md
-  from=$(grep -Fno '| **g** ' ${filename} | cut -f1 -d:)
-  stop=$(grep -no '&nbsp;' ${filename} | cut -f1 -d:)
-  to=$((stop - 2))
-
-  echo '_______________________________________________________________________________
-|             |                                                               |
-| Alias       | Command                                                       |
-|_____________|_______________________________________________________________|
-|             |                                                               |'
-
-  sed -n "${from},${to}p;${stop}q" ${filename} | # Take out table
-    tr -d '*\\' |    # Remove **bold** and \ escapes
-    sed 's/.$//' |   # Remove last '|' because its no longer lining up
-    while read -r line ; do
-      echo "${(r:78:)line}" # Pad spaces to 78 chars (zsh specific)
-    done |
-    sed 's/$/|/'     # Re-append final '|'
-
-  echo '|_____________|_______________________________________________________________|
-
-
-Note:
-This cheatsheet is optimized for memorability,
-and may not correspond literally with the actual aliases.
-
-If you want to see all alias implementations, run `alias`.
-If you want to see a specific implementation, run `which <alias/function>`.'
+  filename=$XDG_DATA_HOME/zinit/plugins/Grafcube---zinit-git/git.plugin.zsh
+  script_dir="${filename:h}"
+  $script_dir/gen-cheatsheet.awk <$filename
 }
 
 # Locate all commits in which a specific line of code (string) was first introduced:
@@ -397,7 +372,7 @@ function git_log_file() {
 # Check if main branch exists, otherwise use master branch:
 function git_main_branch() {
   if [[ -n "$(git branch --list main)" ]]; then
-  # -n: True if length of string output is non-zero
+    # -n: True if length of string output is non-zero
     echo main
   else
     echo master
